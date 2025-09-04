@@ -1,0 +1,94 @@
+# ================================
+# General Purpose Makefile
+# ================================
+
+# Project directories
+CORE_DIR    := core/SDL
+CORE_SRC    := $(CORE_DIR)/src
+CORE_INC    := $(CORE_DIR)/include
+CORE_OBJ    := $(CORE_DIR)/obj
+#
+TEST_DIR    := tests
+TEST_SRC    := $(TEST_DIR)/src
+TEST_OBJ    := $(TEST_DIR)/obj
+#
+VENDOR_DIR  := src
+VENDOR_INC  := $(VENDOR_DIR)/include
+VENDOR_LIB  := $(VENDOR_DIR)/lib
+
+BIN_DIR     := bin
+
+# Compiler settings
+CXX         := g++
+# no warnings (-Wall -Wextra)
+CXXFLAGS    := -w -std=c++17 -I$(CORE_INC) -I$(VENDOR_INC)
+CPPFLAGS    := -MMD -MP   # for dependency tracking
+
+# Core files
+CORE_SRCS   := $(wildcard $(CORE_SRC)/*.cpp)
+CORE_OBJS   := $(patsubst $(CORE_SRC)/%.cpp,$(CORE_OBJ)/%.o,$(CORE_SRCS))
+CORE_DEPS   := $(CORE_OBJS:.o=.d)
+
+# Test files (each .cpp builds to a separate exe)
+TEST_SRCS   := $(wildcard $(TEST_SRC)/*.cpp)
+TEST_OBJS   := $(patsubst $(TEST_SRC)/%.cpp,$(TEST_OBJ)/%.o,$(TEST_SRCS))
+TEST_DEPS   := $(TEST_OBJS:.o=.d)
+TEST_BINS   := $(patsubst $(TEST_SRC)/%.cpp,$(BIN_DIR)/%,$(TEST_SRCS))
+
+# Default target
+.PHONY: all
+all: $(TEST_BINS) 
+
+# ================================
+# Build rules
+# ================================
+# DEPS_test1 := $(CORE_OBJ)/textbox.o $(CORE_OBJ)/font.o $(CORE_OBJ)/window.o $(CORE_OBJ)/textInputHandler.o 
+DEPS_test1 := $(CORE_OBJ)/textbox.o $(CORE_OBJ)/font.o  $(CORE_OBJ)/window.o $(CORE_OBJ)/textInputHandler.o $(CORE_OBJ)/inputManager.o 
+# Default rule for building test binaries
+bin/test1: $(TEST_OBJ)/test1.o $(DEPS_test1) | $(BIN_DIR)
+	@echo "Linking $@"
+	$(CXX) $^ -o $@ $(LDFLAGS_test1)
+
+# $(BIN_DIR)/%: $(TEST_OBJ)/%.o $(DEPS_$*) | $(BIN_DIR)
+#	@echo "Linking $@"
+#	$(CXX) $^ -o $@ $(LDFLAGS_$*)
+
+# Rule for test objects
+$(TEST_OBJ)/%.o: $(TEST_SRC)/%.cpp | $(TEST_OBJ)
+	@echo "Compiling test $<"
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
+
+# Rule for core objects
+$(CORE_OBJ)/%.o: $(CORE_SRC)/%.cpp | $(CORE_OBJ)
+	@echo "Compiling core $<"
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@ 
+
+# ================================
+# Per-test library flags
+# (Define only what each test actually needs)
+# Example:
+#   LDFLAGS_test1 = -L$(VENDOR_LIB) -lSDL2
+#   LDFLAGS_test2 = -L$(VENDOR_LIB) -lavcodec -lavformat
+#   LDFLAGS_test3 = -L$(VENDOR_LIB) -lz
+
+LDFLAGS_test1 = -L$(VENDOR_LIB) -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf 
+LDFLAGS_test2 = -L$(VENDOR_LIB) -lavcodec -lavformat
+LDFLAGS_test3 = -L$(VENDOR_LIB) -lz
+
+# ================================
+# Directory creation
+# ================================
+$(BIN_DIR) $(CORE_OBJ) $(TEST_OBJ):
+	@if not exist "$@" mkdir "$@"
+
+# ================================
+# Cleaning
+# ================================
+.PHONY: clean
+clean:
+	@if exist "$(CORE_OBJ)" rmdir /S /Q "$(CORE_OBJ)"
+	@if exist "$(TEST_OBJ)" rmdir /S /Q "$(TEST_OBJ)"
+	@if exist "$(BIN_DIR)"  rmdir /S /Q "$(BIN_DIR)"
+
+# Include dependency files
+-include $(CORE_DEPS) $(TEST_DEPS)

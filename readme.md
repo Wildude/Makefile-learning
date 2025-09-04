@@ -2,12 +2,20 @@
 
 This project is focused on testing and experimenting with Makefiles for an SDL2-based C/C++ project. It includes example Makefiles and source files to demonstrate building, cleaning, and managing dependencies for SDL2 applications.
 
+## Why makefiles?
+
+1. makefiles automatically track the dependencies in files making compilation efficient by only compiling files that have changed. 
+This makes compilation faster
+2. makefiles promote modular project structure where declaration and definition is split into different files.
+Also makes compilation faster
+
 ## Features
 
 - Example Makefiles tailored for SDL2 projects
 - Sample C/C++ source files using SDL2
 - Practice with build automation and dependency management
 - Explanations of common Makefile targets and variables relevant to SDL2
+- batch files that automate creation/deletion of important directories (windows only)
 
 ## Getting Started
 

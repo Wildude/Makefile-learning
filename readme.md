@@ -27,9 +27,16 @@ This project is focused on testing and experimenting with Makefiles for an SDL2-
 To build the example SDL2 programs, run:
 
 ```sh
-make
+make -f makefile.core
 ```
-
+To build the example GUI programs, run:
+```sh
+make -f makefile.both
+```
+To build the example OpenGL programs, run:
+```sh
+build
+```
 To clean up compiled files, run:
 
 ```sh
